@@ -1,0 +1,5 @@
+flet
+reportlab
+matplotlib
+pillow
+requests

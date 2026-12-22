@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+porto/circuitos_local.py
+ALVARAS/*
+!ALVARAS/TRANSPORTES_EJEMPLO.pdf
+KML/*
+!KML/Mapa_ejemplo.kml
+*_mapa.png
+saida_pdf/
+node_modules/

@@ -1,0 +1,11 @@
+{
+  "name": "porto-extension-tests",
+  "private": true,
+  "description": "Pruebas de la extensión de Chrome contra un formulario simulado",
+  "scripts": {
+    "test": "node modo_test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}
