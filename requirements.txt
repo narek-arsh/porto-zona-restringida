@@ -1,5 +1,5 @@
-flet
-reportlab
-matplotlib
-pillow
-requests
+flet==0.24.1
+reportlab>=4.0
+matplotlib>=3.8
+pillow>=10.0
+requests>=2.31
