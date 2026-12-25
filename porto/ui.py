@@ -2,6 +2,7 @@
 
 import os
 from datetime import date
+from typing import Any
 
 from . import bridge_server
 from .acoes import gerar_mapa_itinerario, gerar_mapa_pdf, gerar_memoria
@@ -24,7 +25,7 @@ def main(page):
     FW = ft.FontWeight
     PAD_SYM, PAD_ONLY, BOR_ALL, ALIGN_CENTER, SHAPE = _compat(ft)
 
-    estado = {
+    estado: dict[str, Any] = {
         "escuro": str(getattr(page, "platform_brightness", "")).lower().endswith("dark"),
         "resultado": None,
         "mapa_anexado": None,  # caminho de um mapa escolhido à mão; se não há, usa-se o gerado

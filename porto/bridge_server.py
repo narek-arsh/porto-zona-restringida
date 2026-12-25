@@ -2,24 +2,29 @@
 bridge_server.py - Puente local entre porto_app.py y la extensión de Chrome.
 
 Expone en http://127.0.0.1:8765:
-  GET /job              -> JSON con los campos a rellenar y qué ficheros adjuntar
-  GET /file/<key>       -> bytes del PDF (mapa | memoria | certificado)
+  POST /job             -> JSON con los campos a rellenar y qué ficheros adjuntar
+  POST /file/<key>      -> bytes del PDF (mapa | memoria | certificado)
   POST /job/done        -> marca el trabajo actual como consumido (opcional)
 
-Solo escucha en localhost y solo atiende a la extensión: no envía cabeceras
-CORS, rechaza peticiones con un Origin de página web y exige Host local
-(evita que otra web abierta en el navegador lea el trabajo o los PDF).
+Solo escucha en localhost y solo atiende a su extensión: no envía cabeceras CORS,
+exige Host local y que el Origin sea el de la extensión de este repositorio. El
+navegador pone esa cabecera en todo POST y ni una web ni otra extensión pueden
+falsearla. Un programa instalado en el equipo sí podría, pero ese ya puede leer
+los PDF directamente.
 """
 
 import json
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
 
 PORT = 8765
+# Sale del campo "key" de chrome_extension/manifest.json: así el identificador es el mismo en cualquier equipo
+ORIGEN_EXTENSION = "chrome-extension://hebjkmejdhopigagimlkhiflmmkihfki"
 
 _lock = threading.Lock()
-_state = {"job": None}
+_state: dict[str, Any] = {"job": None}
 _server = None
 _server_thread = None
 
@@ -49,6 +54,8 @@ def get_job():
 
 
 class Handler(BaseHTTPRequestHandler):
+    server: ThreadingHTTPServer
+
     def log_message(self, fmt, *args):
         pass  # silencioso
 
@@ -56,16 +63,23 @@ class Handler(BaseHTTPRequestHandler):
         host = self.headers.get("Host", "")
         origin = self.headers.get("Origin")
         ok_host = host in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}")
-        ok_origin = origin is None or origin.startswith("chrome-extension://")
+        ok_origin = origin == ORIGEN_EXTENSION
         if ok_host and ok_origin:
             return True
         self.send_response(403)
         self.end_headers()
         return False
 
-    def do_GET(self):
+    def do_POST(self):
         if not self._permitido():
             return
+        if self.path == "/job/done":
+            with _lock:
+                _state["job"] = None
+            self.send_response(200)
+            self.end_headers()
+            return
+
         if self.path == "/job":
             job = get_job()
             self.send_response(200 if job else 404)
@@ -92,18 +106,6 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
             return
 
-        self.send_response(404)
-        self.end_headers()
-
-    def do_POST(self):
-        if not self._permitido():
-            return
-        if self.path == "/job/done":
-            with _lock:
-                _state["job"] = None
-            self.send_response(200)
-            self.end_headers()
-            return
         self.send_response(404)
         self.end_headers()
 

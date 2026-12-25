@@ -1,11 +1,17 @@
 """El puente local solo debe atender a la extensión."""
 
+import base64
+import hashlib
 import http.client
+import json
 import unittest
+from pathlib import Path
 
 from porto import bridge_server as puente
 
 PUERTO = 8797
+RAIZ = Path(__file__).resolve().parent.parent
+PROPIA = {"Origin": puente.ORIGEN_EXTENSION}
 
 
 def pedir(metodo, ruta, cabeceras=None):
@@ -33,10 +39,22 @@ class Puente(unittest.TestCase):
         self.assertEqual(puente._server.server_address[0], "127.0.0.1")
 
     def test_la_extension_puede_leer(self):
-        self.assertEqual(pedir("GET", "/job", {"Origin": "chrome-extension://abc"}).status, 200)
+        self.assertEqual(pedir("POST", "/job", PROPIA).status, 200)
+
+    def test_otra_extension_no(self):
+        self.assertEqual(pedir("POST", "/job", {"Origin": "chrome-extension://abc"}).status, 403)
+
+    def test_sin_origen_no(self):
+        self.assertEqual(pedir("POST", "/job").status, 403)
+
+    def test_el_identificador_es_el_de_la_clave_del_manifiesto(self):
+        manifiesto = json.loads((RAIZ / "chrome_extension" / "manifest.json").read_text(encoding="utf-8"))
+        huella = hashlib.sha256(base64.b64decode(manifiesto["key"])).hexdigest()[:32]
+        esperado = "".join(chr(ord("a") + int(c, 16)) for c in huella)
+        self.assertEqual(puente.ORIGEN_EXTENSION, "chrome-extension://" + esperado)
 
     def test_una_web_ajena_no(self):
-        r = pedir("GET", "/job", {"Origin": "https://otra.example"})
+        r = pedir("POST", "/job", {"Origin": "https://otra.example"})
         self.assertEqual(r.status, 403)
         self.assertIsNone(r.getheader("Access-Control-Allow-Origin"))
 
@@ -45,10 +63,10 @@ class Puente(unittest.TestCase):
         self.assertIsNotNone(puente.get_job())
 
     def test_rechaza_otro_host(self):
-        self.assertEqual(pedir("GET", "/job", {"Host": "otra.example"}).status, 403)
+        self.assertEqual(pedir("POST", "/job", {**PROPIA, "Host": "otra.example"}).status, 403)
 
     def test_no_sirve_archivos_que_no_estan_en_el_trabajo(self):
-        self.assertEqual(pedir("GET", "/file/../porto_app.py").status, 404)
+        self.assertEqual(pedir("POST", "/file/../porto_app.py", PROPIA).status, 404)
 
 
 if __name__ == "__main__":

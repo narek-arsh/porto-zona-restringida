@@ -40,8 +40,8 @@ def valida_hora(txt):
     if ":" not in s and s.isdigit() and len(s) in (3, 4):
         s = s[:-2] + ":" + s[-2:]
     try:
-        h, m = s.split(":")
-        h, m = int(h), int(m)
+        hh, mm = s.split(":")
+        h, m = int(hh), int(mm)
     except Exception:
         raise ValueError("formato inválido — use HH:MM (ex.: 10:40)")
     if not (0 <= h <= 23 and 0 <= m <= 59):

@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Porto - Autorização Zona Restrição (auto)",
-  "version": "1.1",
+  "version": "1.2",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1y53yCQnnoN4PodATifBbFJTso0L++jI7ZftxcLbgnS+QrVU1qfmx750PskYBOYV/DS0fzeZThhHYs/MIDKryTCmGp5n9Kv9WDCM+wWCeeP0+UZQ+Mv8WyzwPT9Eh8MIuxTAx6bBMdWnxevw15usz2nHiqACCzvImJXgLYiy7/jHQe+cS4suH0Uom3MutziSJ6pPbE2fjG7ICOKZcmVIdqUj1Jrz+qN2ZSTBuK5GlEXi3L1ffx01lFeEkwdKQJ5w4Aak54DdnjAsNCb+qaLGYCLZR+Sfrl23kG+B81rDno1DFxN5cRJ3KYJ6xI13rEkcO3buWiPEFFbOob0MLr2dnQIDAQAB",
   "description": "Rellena y adjunta automáticamente el trámite de autorización de circuitos turísticos del Ayuntamiento de Porto, usando los datos preparados en porto_app.py.",
   "permissions": ["storage"],
   "host_permissions": [

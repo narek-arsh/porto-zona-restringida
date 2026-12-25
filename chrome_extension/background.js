@@ -5,7 +5,7 @@ const BRIDGE = "http://127.0.0.1:8765";
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "getJob") {
-    fetch(`${BRIDGE}/job`)
+    fetch(`${BRIDGE}/job`, { method: "POST" })
       .then(r => (r.ok ? r.json() : null))
       .then(job => sendResponse({ ok: true, job }))
       .catch(err => sendResponse({ ok: false, error: String(err) }));
@@ -13,7 +13,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.type === "getFile") {
-    fetch(`${BRIDGE}/file/${encodeURIComponent(msg.key)}`)
+    fetch(`${BRIDGE}/file/${encodeURIComponent(msg.key)}`, { method: "POST" })
       .then(r => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.arrayBuffer();

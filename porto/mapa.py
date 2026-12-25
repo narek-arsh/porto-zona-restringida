@@ -39,10 +39,11 @@ def ler_kml(path):
                 root = ET.parse(fh).getroot()
     else:
         root = ET.parse(path).getroot()
-    pontos, zona, rotas = {}, [], []
+    pontos: dict = {}
+    zona, rotas = [], []
     for pm in root.iter(K + "Placemark"):
         nm = pm.find("k:name", NS)
-        nome = nm.text if nm is not None else "?"
+        nome = (nm.text if nm is not None else None) or "?"
         if pm.find(".//k:Polygon", NS) is not None:
             zona = _coords(pm.find(".//k:Polygon", NS))
         elif pm.find(".//k:LineString", NS) is not None:
@@ -115,7 +116,7 @@ def _mosaico(bbox, z):
 # ---------------------------------------------------------------- geometria
 # Só interessam à Câmara: onde se entra/sai da zona e onde se carrega/descarrega.
 # O resto (waypoints usados no My Maps para forçar o traçado) não se desenha.
-PONTOS_RELEVANTES = (
+PONTOS_RELEVANTES: tuple[str, ...] = (
     "campo dos mártires",
     "calçada de vandoma",
     "calçada da vandoma",
@@ -272,12 +273,12 @@ def _coloca_rotulos(ax, pontos_desenhar, rotas_pts, Y, raio=34):
         return ax.transData.transform((x, Y(y)))
 
     # amostra dos traçados, para medir quanto uma etiqueta os pisa
-    amostra = []
+    amostra: list = []
     for pts in rotas_pts:
         salto = max(1, len(pts) // 60)
         amostra.extend(tela(p[0], p[1]) for p in pts[::salto])
 
-    colocados = []  # caixas já postas, em coordenadas de ecrã
+    colocados: list = []  # caixas já postas, em coordenadas de ecrã
     DIRS = [
         (1, 0.55),
         (1, -0.55),

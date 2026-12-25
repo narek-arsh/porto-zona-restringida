@@ -145,7 +145,7 @@ def selecionar(dados, eventos, circuito):
     pedidos = trocos(eventos, circuito)
     rotas, faltam = [], []
     for pedido in pedidos:
-        achadas = []
+        achadas: list = []
         if not achadas:
             achadas = [r for r in dados["rotas"] if _par(r[0]) == _par(pedido) and _serve(r[0], pedido)]
         if achadas:

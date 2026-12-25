@@ -7,3 +7,9 @@ select = ["E", "F", "W", "I"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/test_ordenar_kml.py" = ["E501"]   # el KML de prueba va en líneas largas a propósito
+
+[tool.mypy]
+python_version = "3.12"
+files = ["porto", "porto_app.py"]
+ignore_missing_imports = true
+check_untyped_defs = true   # el código casi no tiene anotaciones: así también se revisa el interior

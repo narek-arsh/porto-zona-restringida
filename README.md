@@ -119,7 +119,7 @@ ruff check . && ruff format --check .
 
 Comprueban, sobre todas las horas y circuitos de ejemplo, que ningún itinerario propuesto
 invade la franja restringida, que las alternativas sugeridas encajan de verdad, los campos
-que se envían al formulario, la lectura del KML y que el puente local rechaza a otras webs.
+que se envían al formulario, la lectura del KML y que el puente local rechaza a otras webs y extensiones.
 Las de la extensión (`cd pruebas_extension && npm ci && npm test`) recorren el formulario y
 los anexos con un formulario simulado y comprueban el veredicto del modo test, también cuando
 falta un campo, un documento o el formulario rechaza un adjunto.
