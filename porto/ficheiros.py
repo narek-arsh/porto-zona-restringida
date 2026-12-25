@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 
 
 def caminho_saida(base):
@@ -71,9 +72,8 @@ def abrir_en_chrome(path):
         if os.path.exists(chrome):
             subprocess.Popen([chrome, path])
             return "chrome"
-    try:
+    if sys.platform == "win32":
         os.startfile(path)
-        return "visor"  # Windows
-    except AttributeError:
+    else:
         subprocess.Popen(["xdg-open", path])
-        return "visor"
+    return "visor"
